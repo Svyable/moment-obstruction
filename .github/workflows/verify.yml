@@ -11,9 +11,12 @@ jobs:
         run: |
           python3 check_trifference.py
           python3 -O check_trifference.py
+          python3 check_t10_neighborhood.py
+          python3 -O check_t10_neighborhood.py --plateau
       - name: lean core
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
           export PATH="$HOME/.elan/bin:$PATH"
           lean -DwarningAsError=true TrifferenceMoment.lean
-          ! grep -nE 'sorry|admit|native_decide' TrifferenceMoment.lean
+          lean -DwarningAsError=true TrifferenceT10.lean
+          ! grep -nE 'sorry|admit|native_decide' TrifferenceMoment.lean TrifferenceT10.lean
