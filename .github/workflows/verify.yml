@@ -1,0 +1,19 @@
+name: verify
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: checker
+        run: |
+          python3 check_trifference.py
+          python3 -O check_trifference.py
+      - name: lean core
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean -DwarningAsError=true TrifferenceMoment.lean
+          ! grep -nE 'sorry|admit|native_decide' TrifferenceMoment.lean
